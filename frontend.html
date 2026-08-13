@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Ballot Box — Local Election 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #14213D;
+    --ink-deep: #0D1729;
+    --paper: #F5F0E6;
+    --paper-dim: #EBE3D3;
+    --gold: #E9B44C;
+    --gold-deep: #C6912E;
+    --seal: #A33B20;
+    --text: #1B1B1B;
+    --line: rgba(20,33,61,0.14);
+    --radius: 4px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ink);
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(233,180,76,0.08), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(233,180,76,0.06), transparent 40%);
+    color: var(--paper);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 48px 20px 80px;
+  }
+
+  .wrap { max-width: 760px; margin: 0 auto; }
+
+  header { text-align: center; margin-bottom: 40px; }
+
+  .eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-size: clamp(34px, 6vw, 54px);
+    margin: 0 0 12px;
+    letter-spacing: -0.01em;
+  }
+
+  .sub {
+    color: rgba(245,240,230,0.65);
+    font-size: 15px;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+
+  .ballot {
+    background: var(--paper);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 8px;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.5), 0 0 0 1px rgba(233,180,76,0.15);
+    position: relative;
+  }
+
+  .ballot::before {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border: 1.5px dashed var(--line);
+    border-radius: 6px;
+    pointer-events: none;
+  }
+
+  .ballot-inner { padding: 34px 30px 26px; }
+
+  .ballot-title {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+
+  .ballot-meta {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--seal);
+    margin-bottom: 26px;
+  }
+
+  .candidate {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 18px 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .candidate:last-child { border-bottom: none; }
+
+  .candidate-info { min-width: 0; }
+  .candidate-name {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 19px;
+    margin: 0 0 3px;
+  }
+  .candidate-party {
+    font-size: 13px;
+    color: rgba(27,27,27,0.6);
+  }
+
+  .stamp-btn {
+    flex-shrink: 0;
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    border: 2.5px solid var(--seal);
+    background: transparent;
+    color: var(--seal);
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform .15s ease, background .15s ease, color .15s ease;
+    line-height: 1.2;
+  }
+  .stamp-btn:hover:not(:disabled) {
+    background: var(--seal);
+    color: var(--paper);
+  }
+  .stamp-btn:focus-visible {
+    outline: 3px solid var(--gold-deep);
+    outline-offset: 3px;
+  }
+  .stamp-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .stamp-btn.stamping {
+    animation: stampDown .5s ease;
+  }
+  @keyframes stampDown {
+    0%   { transform: scale(1) rotate(0deg); }
+    35%  { transform: scale(0.72) rotate(-14deg); }
+    55%  { transform: scale(1.18) rotate(-14deg); background: var(--seal); color: var(--paper); }
+    100% { transform: scale(1) rotate(-14deg); background: var(--seal); color: var(--paper); }
+  }
+
+  .status-line {
+    text-align: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: rgba(245,240,230,0.55);
+    margin-top: 18px;
+    min-height: 18px;
+  }
+
+  /* Results */
+  .results { margin-top: 6px; }
+  .results-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 20px;
+  }
+  .results-head .ballot-title { margin: 0; }
+  .total-votes {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: rgba(27,27,27,0.55);
+  }
+
+  .result-row { margin-bottom: 20px; }
+  .result-row:last-child { margin-bottom: 6px; }
+  .result-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 7px;
+  }
+  .result-name { font-family: 'Fraunces', serif; font-weight: 600; font-size: 16px; }
+  .result-name .you-voted {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--seal);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-left: 8px;
+  }
+  .result-stat {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: rgba(27,27,27,0.7);
+  }
+  .bar-track {
+    height: 10px;
+    background: var(--paper-dim);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-deep), var(--gold));
+    border-radius: 6px;
+    width: 0%;
+    transition: width .6s ease;
+  }
+
+  .reset-link {
+    display: block;
+    text-align: center;
+    margin-top: 26px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: rgba(245,240,230,0.4);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+  }
+  .reset-link:hover { color: var(--gold); }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 480px) {
+    .ballot-inner { padding: 26px 18px 22px; }
+    .stamp-btn { width: 62px; height: 62px; font-size: 9px; }
+    .candidate-name { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">Local Election · 2026</div>
+      <h1>The Ballot Box</h1>
+      <p class="sub">One seat, one seal. Choose a candidate below and press the stamp to cast your vote — each voter gets exactly one.</p>
+    </header>
+
+    <div class="ballot">
+      <div class="ballot-inner">
+
+        <div id="voteView">
+          <h2 class="ballot-title">Official Ballot</h2>
+          <div class="ballot-meta">Press the seal to vote — one vote per voter</div>
+          <div id="candidateList"></div>
+        </div>
+
+        <div id="resultsView" class="results hidden">
+          <div class="results-head">
+            <h2 class="ballot-title">Results</h2>
+            <span class="total-votes" id="totalVotes">0 votes cast</span>
+          </div>
+          <div id="resultsList"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="status-line" id="statusLine"></div>
+    <a href="#" class="reset-link" id="resetLink">reset demo data (clears all votes)</a>
+  </div>
+
+<script>
+  const API = "/api";
+
+  function getVoterId() {
+    let id = localStorage.getItem("ballotbox_voter_id");
+    if (!id) {
+      id = "v_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      localStorage.setItem("ballotbox_voter_id", id);
+    }
+    return id;
+  }
+
+  const voterId = getVoterId();
+  const voteView = document.getElementById("voteView");
+  const resultsView = document.getElementById("resultsView");
+  const candidateList = document.getElementById("candidateList");
+  const resultsList = document.getElementById("resultsList");
+  const totalVotesEl = document.getElementById("totalVotes");
+  const statusLine = document.getElementById("statusLine");
+
+  async function init() {
+    try {
+      const statusRes = await fetch(`${API}/status/${voterId}`).then(r => r.json());
+      if (statusRes.hasVoted) {
+        await showResults(statusRes.candidateId);
+      } else {
+        await showBallot();
+      }
+    } catch (err) {
+      statusLine.textContent = "Could not reach the server. Is the backend running?";
+    }
+  }
+
+  async function showBallot() {
+    const candidates = await fetch(`${API}/candidates`).then(r => r.json());
+    candidateList.innerHTML = "";
+    candidates.forEach(c => {
+      const row = document.createElement("div");
+      row.className = "candidate";
+      row.innerHTML = `
+        <div class="candidate-info">
+          <p class="candidate-name">${escapeHtml(c.name)}</p>
+          <p class="candidate-party">${escapeHtml(c.party)}</p>
+        </div>
+        <button class="stamp-btn" data-id="${c.id}">Stamp<br/>to Vote</button>
+      `;
+      candidateList.appendChild(row);
+    });
+
+    candidateList.querySelectorAll(".stamp-btn").forEach(btn => {
+      btn.addEventListener("click", () => castVote(btn.dataset.id, btn));
+    });
+
+    voteView.classList.remove("hidden");
+    resultsView.classList.add("hidden");
+    statusLine.textContent = "Your vote is anonymous once cast and cannot be changed.";
+  }
+
+  async function castVote(candidateId, btn) {
+    candidateList.querySelectorAll(".stamp-btn").forEach(b => b.disabled = true);
+    btn.classList.add("stamping");
+    statusLine.textContent = "Stamping your ballot…";
+
+    try {
+      const res = await fetch(`${API}/vote`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ candidateId, voterId })
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || "Vote failed");
+      }
+      setTimeout(() => showResults(candidateId), 450);
+    } catch (err) {
+      statusLine.textContent = err.message;
+      candidateList.querySelectorAll(".stamp-btn").forEach(b => b.disabled = false);
+      btn.classList.remove("stamping");
+    }
+  }
+
+  async function showResults(votedForId) {
+    const { totalVotes, results } = await fetch(`${API}/results`).then(r => r.json());
+    resultsList.innerHTML = "";
+    results.forEach(r => {
+      const row = document.createElement("div");
+      row.className = "result-row";
+      row.innerHTML = `
+        <div class="result-top">
+          <span class="result-name">${escapeHtml(r.name)}${r.id === votedForId ? '<span class="you-voted">Your vote</span>' : ''}</span>
+          <span class="result-stat">${r.votes} · ${r.percent}%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${r.percent}%"></div></div>
+      `;
+      resultsList.appendChild(row);
+    });
+    totalVotesEl.textContent = `${totalVotes} vote${totalVotes === 1 ? "" : "s"} cast`;
+
+    voteView.classList.add("hidden");
+    resultsView.classList.remove("hidden");
+    statusLine.textContent = votedForId ? "Thank you for voting. Results update live." : "";
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  document.getElementById("resetLink").addEventListener("click", async (e) => {
+    e.preventDefault();
+    if (!confirm("This clears all votes for every voter (demo reset). Continue?")) return;
+    await fetch(`${API}/reset`, { method: "DELETE" });
+    localStorage.removeItem("ballotbox_voter_id");
+    location.reload();
+  });
+
+  init();
+</script>
+</body>
+</html>
